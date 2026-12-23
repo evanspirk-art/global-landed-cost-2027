@@ -1,0 +1,13 @@
+{
+  "name": "global-landed-cost-2027",
+  "version": "2.0.0",
+  "description": "Zero-dependency 2026/2027 customs landed-cost, freelance tax & marketplace margin reference engines + verified statutory JSON.",
+  "license": "MIT",
+  "homepage": "https://globalcostcalc.com/",
+  "main": "src/landed-cost-engine.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/evanspirk-art/global-landed-cost-2027.git"
+  },
+  "keywords": ["customs", "import-duty", "tariff", "landed-cost", "amazon-fba", "shopify", "tax-calculator", "2027", "apify", "mcp"]
+}

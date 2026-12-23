@@ -1,0 +1,124 @@
+{
+  "schema_version": "2027.1",
+  "updated_at": "2026-12-22",
+  "source": "https://globalcostcalc.com/updates/",
+  "open_source_repo": "https://github.com/evanspirk-art/global-landed-cost-2027",
+  "license": "MIT",
+  "customs": {
+    "US": {
+      "effective": "2026-10-01",
+      "label": "FY2027 CBP COBRA User Fees",
+      "valuation_basis": "FOB",
+      "de_minimis_usd": 0,
+      "permanent_de_minimis_repeal": "2027-07-01",
+      "formal_threshold_usd": 2500,
+      "mpf_formal_rate": 0.003464,
+      "mpf_formal_min_usd": 34.58,
+      "mpf_formal_max_usd": 670.86,
+      "mpf_informal_automated_usd": 2.77,
+      "hmf_ocean_rate": 0.00125,
+      "fta_mpf_exempt_origins": ["MX", "CA", "KR"],
+      "bilateral_tariff_caps_pct": { "UK": 10, "EU": 15, "JP": 15, "TW": 15 }
+    },
+    "EU": {
+      "effective": "2026-11-01",
+      "valuation_basis": "CIF",
+      "low_value_threshold_eur": 150,
+      "flat_duty_per_heading_eur": 3.00,
+      "union_handling_fee_per_line_eur": 2.00,
+      "vat_rates_pct": { "DE": 19.0, "FR": 20.0, "ES": 21.0 }
+    },
+    "UK": {
+      "valuation_basis": "CIF",
+      "duty_waiver_threshold_gbp": 135,
+      "vat_rate_pct": 20.0,
+      "duty_waiver_repeal_deadline": "2028-10"
+    },
+    "AU": {
+      "valuation_basis": "FOB_VOTI",
+      "low_value_threshold_aud": 1000,
+      "gst_rate_pct": 10.0,
+      "abf_ipc_electronic_1k_to_10k_aud": 50.00,
+      "abf_ipc_electronic_10k_plus_aud": 152.00,
+      "daff_biosecurity_air_aud": 48.00,
+      "daff_biosecurity_sea_aud": 71.00
+    },
+    "JP": {
+      "personal_valuation_factor": 0.60,
+      "personal_exempt_taxable_jpy": 10000,
+      "personal_exempt_retail_jpy": 16666,
+      "commercial_valuation_basis": "CIF",
+      "jct_rate_pct": 10.0
+    }
+  },
+  "freelance_tax": {
+    "US": {
+      "2026": {
+        "ssa_wage_base": 184500,
+        "std_deduction_single": 16100,
+        "std_deduction_mfj": 32200,
+        "se_tax_rate": 0.153,
+        "se_net_factor": 0.9235,
+        "additional_medicare_pct": 0.009,
+        "additional_medicare_thresholds": { "single": 200000, "mfj": 250000 },
+        "brackets_single": [[12400, 0.10], [50400, 0.12], [105700, 0.22], [201775, 0.24], [256225, 0.32], [640600, 0.35], [null, 0.37]]
+      },
+      "2027": {
+        "authority": "IRS Rev. Proc. 2026-35 & Oct 14, 2026 SSA",
+        "ssa_wage_base": 192300,
+        "cola_pct": 3.6,
+        "std_deduction_single": 16600,
+        "std_deduction_mfj": 33200,
+        "std_deduction_hoh": 24925,
+        "se_tax_rate": 0.153,
+        "se_net_factor": 0.9235,
+        "additional_medicare_pct": 0.009,
+        "additional_medicare_thresholds": { "single": 200000, "mfj": 250000 },
+        "brackets_single": [[12800, 0.10], [52025, 0.12], [109125, 0.22], [208325, 0.24], [264550, 0.32], [661375, 0.35], [null, 0.37]],
+        "brackets_mfj": [[25600, 0.10], [104050, 0.12], [218250, 0.22], [416650, 0.24], [529100, 0.32], [793650, 0.35], [null, 0.37]]
+      }
+    },
+    "GB": {
+      "personal_allowance_gbp": 12570,
+      "taper_start_gbp": 100000,
+      "taper_end_gbp": 125140,
+      "class4_nic_rates": { "band_12570_to_50270": 0.06, "above_50270": 0.02 },
+      "employer_class1_nic_pct": 15.0,
+      "mtd_30k_start_date": "2027-04-06"
+    },
+    "DE": {
+      "grundfreibetrag_2026_eur": 12348,
+      "grundfreibetrag_2027_eur": 12564,
+      "top_42_pct_threshold_2027_eur": 70601,
+      "note": "Jan 2027 BMF transitional payroll withholding uses 2026 tables until final enactment."
+    },
+    "ES": {
+      "authority": "RDL 46/2026",
+      "mei_2026_pct": 0.9,
+      "mei_2027_pct": 1.0,
+      "tarifa_plana_2026_eur_mo": 88.64,
+      "tarifa_plana_2027_eur_mo": 89.51
+    },
+    "FR": {
+      "urssaf_pct": { "bic_goods": 12.3, "bic_service": 21.2, "bnc_ssi": 25.6, "bnc_cipav": 23.2 },
+      "pmss_2027_eur_mo": 4075,
+      "platform_withholding_start": "2027-01-01"
+    },
+    "JP": {
+      "blue_return_etax_deduction_jpy": 650000,
+      "basic_deduction_jpy": 480000,
+      "reconstruction_surtax_factor": 1.021,
+      "resident_tax_pct": 10.0,
+      "fy2027_high_earner_amt_threshold_jpy": 165000000
+    }
+  },
+  "marketplace_fees_2027": {
+    "amazon_us_fba": {
+      "effective": "2027-01-15",
+      "avg_increase_usd": 0.19,
+      "benchmark_fba_fee_usd": 5.59,
+      "storage_utilization_surcharge_removed": "2027-02-01",
+      "fuel_and_logistics_surcharge_pct": 3.5
+    }
+  }
+}
