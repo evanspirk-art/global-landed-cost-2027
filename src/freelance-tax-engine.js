@@ -75,6 +75,58 @@
     return tax;
   }
 
+  // Verified progressive state brackets (CA FTB 2026 +3.4% CPI; NY DTF 2026 & 2027 -0.1% lower-tier cut)
+  const CA_SINGLE_BANDS = [[11456, 0.01], [27157, 0.02], [42861, 0.04], [59498, 0.06], [75197, 0.08], [384109, 0.093], [460927, 0.103], [768213, 0.113], [1000000, 0.123], [Infinity, 0.133]];
+  const CA_MFJ_BANDS = [[22912, 0.01], [54314, 0.02], [85722, 0.04], [118996, 0.06], [150394, 0.08], [768218, 0.093], [921854, 0.103], [1536426, 0.113], [Infinity, 0.123]];
+  const NY_SINGLE_2026 = [[8500, 0.039], [11700, 0.044], [13900, 0.0515], [80650, 0.054], [215400, 0.060], [1077550, 0.0685], [5000000, 0.0965], [25000000, 0.103], [Infinity, 0.109]];
+  const NY_SINGLE_2027 = [[8500, 0.038], [11700, 0.043], [13900, 0.0505], [80650, 0.053], [215400, 0.058], [1077550, 0.0685], [5000000, 0.0965], [25000000, 0.103], [Infinity, 0.109]];
+  const NY_MFJ_2026 = [[17150, 0.039], [23600, 0.044], [27900, 0.0515], [161550, 0.054], [323200, 0.060], [2155350, 0.0685], [5000000, 0.0965], [25000000, 0.103], [Infinity, 0.109]];
+  const NY_MFJ_2027 = [[17150, 0.038], [23600, 0.043], [27900, 0.0505], [161550, 0.053], [323200, 0.058], [2155350, 0.0685], [5000000, 0.0965], [25000000, 0.103], [Infinity, 0.109]];
+
+  function calcStateTaxProgressive(stateCode, agi, is2027, filing) {
+    const isMfj = filing === 'mfj';
+    const base = Math.max(0, agi);
+    if (stateCode === 'CA') {
+      const taxable = Math.max(0, base - (isMfj ? 11800 : 5900));
+      let tax = calcProgressive(taxable, isMfj ? CA_MFJ_BANDS : CA_SINGLE_BANDS);
+      if (isMfj && taxable > 1000000) tax += (taxable - 1000000) * 0.01;
+      return { tax, effectivePct: base > 0 ? (tax / base) * 100 : 0 };
+    }
+    if (stateCode === 'NY') {
+      const taxable = Math.max(0, base - (isMfj ? 16050 : 8000));
+      const bands = is2027 ? (isMfj ? NY_MFJ_2027 : NY_SINGLE_2027) : (isMfj ? NY_MFJ_2026 : NY_SINGLE_2026);
+      const tax = calcProgressive(taxable, bands);
+      return { tax, effectivePct: base > 0 ? (tax / base) * 100 : 0 };
+    }
+    return null;
+  }
+
+  // Official § 32a Abs. 1 EStG formula (2026 enacted; 2027 C1-smooth polynomial shifted to Grundfreibetrag €12,564)
+  function calcGermanIncomeTax(zvE, is2027) {
+    const x = Math.floor(Math.max(0, zvE));
+    if (!is2027) {
+      if (x <= 12348) return 0;
+      if (x <= 17799) { const y = (x - 12348) / 10000; return Math.floor((914.51 * y + 1400) * y); }
+      if (x <= 69878) { const z = (x - 17799) / 10000; return Math.floor((173.10 * z + 2397) * z + 1034.87); }
+      if (x <= 277825) return Math.floor(0.42 * x - 11135.63);
+      return Math.floor(0.45 * x - 19470.38);
+    }
+    const g = 12564, z2 = 18090, z3 = 70601, z4 = 277825;
+    if (x <= g) return 0;
+    const dy2 = (z2 - g) / 10000;
+    const a1 = (2397 - 1400) / (2 * dy2);
+    const t2 = (a1 * dy2 + 1400) * dy2;
+    if (x <= z2) { const y = (x - g) / 10000; return Math.floor((a1 * y + 1400) * y); }
+    const dz3 = (z3 - z2) / 10000;
+    const a2 = (4200 - 2397) / (2 * dz3);
+    const t3 = (a2 * dz3 + 2397) * dz3 + t2;
+    if (x <= z3) { const z = (x - z2) / 10000; return Math.floor((a2 * z + 2397) * z + t2); }
+    const c4 = 0.42 * z3 - t3;
+    if (x <= z4) return Math.floor(0.42 * x - c4);
+    const c5 = 0.45 * z4 - (0.42 * z4 - c4);
+    return Math.floor(0.45 * x - c5);
+  }
+
   function calculateFreelanceTax(inp) {
     const c = COUNTRIES[inp.country] || COUNTRIES.US;
     const taxYear = String(inp.taxYear) === '2026' ? '2026' : '2027';
@@ -84,6 +136,7 @@
     const netBeforeTax = Math.max(0, gross - expenses);
     const specialRelief = Boolean(inp.specialRelief);
     const stateOrLocalPct = clamp(inp.extraTaxPct, 0);
+    const usState = inp.usState || '';
     const monthlyHealth = clamp(inp.monthlyHealth, 0);
     const frType = FR_ACTIVITIES[inp.frActivity] ? inp.frActivity : 'bnc_ssi';
     const usFiling = inp.usFiling === 'mfj' ? 'mfj' : 'single';
@@ -93,6 +146,8 @@
     let socialSecurity = 0;
     let incomeTax = 0;
     let extraTax = 0;
+    let effectiveStatePct = stateOrLocalPct;
+    let stateTaxMode = 'flat';
     let healthAnnual = monthlyHealth * 12;
     let ruleNoteKey = 'us_1099';
 
@@ -119,7 +174,16 @@
           ? [[24800, 0.10], [100800, 0.12], [211400, 0.22], [403550, 0.24], [512450, 0.32], [768700, 0.35], [Infinity, 0.37]]
           : [[12400, 0.10], [50400, 0.12], [105700, 0.22], [201775, 0.24], [256225, 0.32], [640600, 0.35], [Infinity, 0.37]]);
       incomeTax = calcProgressive(taxableFed, bands);
-      extraTax = Math.max(0, agi) * (stateOrLocalPct / 100);
+      const progState = calcStateTaxProgressive(usState, agi, is2027, usFiling);
+      if (progState) {
+        extraTax = progState.tax;
+        effectiveStatePct = progState.effectivePct;
+        stateTaxMode = 'progressive';
+      } else {
+        extraTax = Math.max(0, agi) * (stateOrLocalPct / 100);
+        effectiveStatePct = stateOrLocalPct;
+        stateTaxMode = 'flat';
+      }
       ruleNoteKey = specialRelief ? (isMfj ? 'us_1099_mfj_qbi' : 'us_1099_qbi') : (isMfj ? 'us_1099_mfj' : 'us_1099');
     } else if (c.code === 'GB') {
       // 2026/27 & 2027/28 HMRC Sole Trader (England/Wales/NI): PA £12,570 tapered £1 per £2 above £100k (£0 at £125,140)
@@ -165,12 +229,9 @@
       healthAnnual = 0; // Covered inside URSSAF
       ruleNoteKey = specialRelief ? 'fr_acre' : 'fr_urssaf';
     } else if (c.code === 'DE') {
-      // Freiberufler: no Gewerbesteuer, progressive Einkommensteuer above Grundfreibetrag (€12,564 in 2027 / €12,348 in 2026)
+      // Freiberufler: no Gewerbesteuer, official § 32a Abs. 1 EStG formula above Grundfreibetrag (€12,564 in 2027 / €12,348 in 2026)
       const taxableDE = Math.max(0, netBeforeTax - healthAnnual * 0.8);
-      const deBands = is2027
-        ? [[12564, 0.00], [17800, 0.18], [70601, 0.31], [277825, 0.42], [Infinity, 0.45]]
-        : [[12348, 0.00], [17443, 0.18], [68480, 0.31], [277825, 0.42], [Infinity, 0.45]];
-      incomeTax = calcProgressive(taxableDE, deBands);
+      incomeTax = calcGermanIncomeTax(taxableDE, is2027);
       socialSecurity = 0; // Health/pension tracked in healthAnnual for Freiberufler
       ruleNoteKey = specialRelief ? 'de_klein' : 'de_freiberufler';
     } else if (c.code === 'JP') {
@@ -204,6 +265,8 @@
       netTakeHomeMonthly: rnd(netTakeHomeMonthly),
       taxSetAsideMonthly: rnd(taxSetAsideMonthly),
       effectiveRatePct: rnd(effectiveRatePct, 1),
+      effectiveStatePct: rnd(effectiveStatePct, 2),
+      stateTaxMode,
       effectiveHourlyNet: rnd(effectiveHourlyNet, c.code === 'JP' ? 0 : 2),
       shares: gross > 0 ? {
         takeHome: rnd((netTakeHomeAnnual / gross) * 100, 1),
@@ -214,5 +277,5 @@
     };
   }
 
-  return { COUNTRIES, calculateFreelanceTax };
+  return { COUNTRIES, calcStateTaxProgressive, calculateFreelanceTax };
 }));

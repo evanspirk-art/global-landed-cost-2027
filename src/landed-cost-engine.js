@@ -154,6 +154,8 @@
    * @param {string} input.destination - 'US' | 'DE' | 'FR' | 'ES' | 'UK' | 'JP' | 'AU'
    * @param {string} input.shipmentType - 'commercial' | 'personal'
    * @param {string} [input.shippingMode='air'] - 'air' | 'ocean' (ocean adds 0.125% US HMF for commercial entries)
+   * @param {string} [input.incoterm='FOB'] - 'FOB' | 'EXW' | 'CIF' | 'DDP' (CIF excludes separate freight/ins; DDP treats all border costs as included in unitCost)
+   * @param {boolean} [input.euB2bExempt=false] - Set true for EU B2B wholesale imports > €150 exempt from the Nov 1, 2026 €2/line B2C Union Handling Fee
    * @param {number} input.unitCost - Cost of 1 item in destination currency
    * @param {number} input.quantity - Number of units (>= 1)
    * @param {number} input.shipping - Total international freight
@@ -169,14 +171,19 @@
     const origin = input.origin || '';
     const shipmentType = input.shipmentType === 'personal' ? 'personal' : 'commercial';
     const shippingMode = input.shippingMode === 'ocean' ? 'ocean' : 'air';
+    const incoterm = (input.incoterm === 'CIF' || input.incoterm === 'DDP' || input.incoterm === 'EXW') ? input.incoterm : 'FOB';
+    const euB2bExempt = Boolean(input.euB2bExempt);
     const quantity = Math.max(1, Math.floor(clampNum(input.quantity, 1)));
     const unitCost = clampNum(input.unitCost, 0);
-    const shipping = clampNum(input.shipping, 0);
-    const insurance = clampNum(input.insurance, 0);
+    const rawShipping = clampNum(input.shipping, 0);
+    const rawInsurance = clampNum(input.insurance, 0);
+    const shipping = (incoterm === 'CIF' || incoterm === 'DDP') ? 0 : rawShipping;
+    const insurance = (incoterm === 'CIF' || incoterm === 'DDP') ? 0 : rawInsurance;
     const baseDutyRate = clampNum(input.baseDutyRate, 0);
     const extraTariffRate = clampNum(input.extraTariffRate, 0);
     const tariffHeadings = Math.max(1, Math.floor(clampNum(input.tariffHeadings, 1)));
-    const brokerFee = clampNum(input.brokerFee, 0);
+    const rawBrokerFee = clampNum(input.brokerFee, 0);
+    const brokerFee = incoterm === 'DDP' ? 0 : rawBrokerFee;
     const sellingPrice = clampNum(input.sellingPrice, 0);
 
     const goodsTotal = unitCost * quantity;
@@ -194,7 +201,16 @@
 
     const isDomestic = (origin === 'US' && regime.code === 'US') || (origin === 'GB' && regime.code === 'UK') || (origin === 'JP' && regime.code === 'JP') || (origin === 'AU' && regime.code === 'AU');
 
-    if (isDomestic) {
+    if (incoterm === 'DDP') {
+      customsBase = 0;
+      dutyTotal = 0;
+      mpfFee = 0;
+      hmfFee = 0;
+      govProcessingFee = 0;
+      importTaxTotal = 0;
+      entryType = 'ddp_included';
+      ruleNoteKey = 'ddp_supplier_included';
+    } else if (isDomestic) {
       customsBase = 0;
       dutyTotal = 0;
       mpfFee = 0;
@@ -262,7 +278,7 @@
           entryType = 'eu_standard';
           ruleNoteKey = 'eu_standard_cif';
         }
-        if (shipmentType === 'commercial') {
+        if (shipmentType === 'commercial' && !(euB2bExempt && goodsTotal > regime.euLowValueThreshold)) {
           govProcessingFee = regime.euHandlingFeePerHeading * tariffHeadings;
         }
         importTaxTotal = (cifValue + dutyTotal + govProcessingFee) * (regime.vatRate / 100);
@@ -356,6 +372,7 @@
       symbol: regime.symbol,
       decimals: d,
       shippingMode,
+      incoterm,
       quantity,
       entryType,
       ruleNoteKey,
@@ -397,10 +414,27 @@
     const inQty = Math.max(1, Math.floor(clampNum(input.quantity, 1)));
     const reg = REGIMES[input.destination] || REGIMES.US;
     const defaultParcelShip = input.destination === 'JP' ? 1800 : 12;
-    const inShip = clampNum(input.shipping, 0);
-    const inIns = clampNum(input.insurance, 0);
-    const inBroker = clampNum(input.brokerFee, 0);
+    const rawInShip = clampNum(input.shipping, 0);
+    const rawInIns = clampNum(input.insurance, 0);
+    const inIncoterm = (input.incoterm === 'CIF' || input.incoterm === 'DDP' || input.incoterm === 'EXW') ? input.incoterm : 'FOB';
+    const inShip = (inIncoterm === 'CIF' || inIncoterm === 'DDP') ? 0 : rawInShip;
+    const inIns = (inIncoterm === 'CIF' || inIncoterm === 'DDP') ? 0 : rawInIns;
+    const inBroker = inIncoterm === 'DDP' ? 0 : clampNum(input.brokerFee, 0);
     const shippingMode = input.shippingMode === 'ocean' ? 'ocean' : 'air';
+
+    if (inIncoterm === 'DDP') {
+      const ddpRes = calculateLandedCost(Object.assign({}, input, { quantity: qty, incoterm: 'DDP' }));
+      return {
+        bulkQty: qty,
+        singleUnitLanded: ddpRes.landedCostPerUnit,
+        bulkUnitLanded: ddpRes.landedCostPerUnit,
+        savingsPerUnit: 0,
+        savingsTotal: 0,
+        currency: ddpRes.currency,
+        symbol: ddpRes.symbol,
+        decimals: ddpRes.decimals
+      };
+    }
 
     let singleShip, singleIns, singleBroker, bulkShipping, bulkIns, bulkBroker;
     if (inQty === 1) {

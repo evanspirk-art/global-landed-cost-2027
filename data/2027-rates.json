@@ -1,6 +1,6 @@
 {
   "schema_version": "2027.1",
-  "updated_at": "2026-12-22",
+  "updated_at": "2026-12-28",
   "source": "https://globalcostcalc.com/updates/",
   "open_source_repo": "https://github.com/evanspirk-art/global-landed-cost-2027",
   "license": "MIT",
@@ -11,6 +11,9 @@
       "valuation_basis": "FOB",
       "de_minimis_usd": 0,
       "permanent_de_minimis_repeal": "2027-07-01",
+      "foreign_ior_effective": "2027-01-05",
+      "foreign_ior_full_compliance": "2027-05-06",
+      "intl_mail_entry_type_13_deadline": "2027-01-20",
       "formal_threshold_usd": 2500,
       "mpf_formal_rate": 0.003464,
       "mpf_formal_min_usd": 34.58,
