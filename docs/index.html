@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Global Landed Cost, Tariff &amp; Freelance Tax Open-Source Hub</title>
+  <meta name="description" content="Free MIT open-source 2026-2027 customs landed cost, FY2027 CBP MPF/HMF, EU EUR 3+2, IRS Rev. Proc. 2026-35 tax &amp; Amazon FBA engines + zero-auth REST API, OpenAPI 3.1, and Google Sheets formulas." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://globalcostcalc.com/" />
+  <style>
+    :root { --navy:#0F2240; --blue:#2563EB; --emerald:#059669; --bg:#F6F8FB; --card:#FFFFFF; --text:#0F172A; --muted:#475569; --border:#E2E8F0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    header { background:var(--navy); color:#fff; padding:48px 20px 44px; text-align:center; }
+    header h1 { margin:0 auto 12px; max-width:820px; font-size:clamp(1.7rem,3.4vw,2.4rem); line-height:1.2; }
+    header p { margin:0 auto 24px; max-width:700px; color:#CBD5E1; font-size:1.05rem; }
+    .cta-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:11px 20px; border-radius:8px; font-weight:700; text-decoration:none; font-size:0.95rem; }
+    .btn-primary { background:var(--emerald); color:#fff; }
+    .btn-secondary { background:#1E3A63; color:#fff; border:1px solid #3B5B8C; }
+    main { max-width:1040px; margin:-24px auto 48px; padding:0 20px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-bottom:24px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; box-shadow:0 6px 20px rgba(15,34,64,0.05); }
+    .card h2 { margin:0 0 8px; font-size:1.1rem; color:var(--navy); }
+    .card p { margin:0 0 12px; font-size:0.92rem; color:var(--muted); }
+    .card a { color:var(--blue); font-weight:600; text-decoration:none; }
+    .card a:hover { text-decoration:underline; }
+    pre { background:#0F172A; color:#E2E8F0; padding:14px; border-radius:10px; overflow-x:auto; font-size:0.8rem; line-height:1.45; }
+    table { width:100%; border-collapse:collapse; font-size:0.9rem; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); }
+    th { background:#F1F5F9; color:var(--navy); }
+    footer { text-align:center; padding:24px 20px 40px; color:var(--muted); font-size:0.86rem; }
+    footer a { color:var(--navy); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>2027 Global Landed Cost, Tariff &amp; Freelance Tax Hub</h1>
+    <p>MIT open-source deterministic JavaScript engines, verified 2026–2027 government rate tables, zero-auth REST API, OpenAPI 3.1 spec, and copy-paste Google Sheets formulas — powered by <strong>GlobalCostCalc.com</strong>.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://globalcostcalc.com/">Open Interactive Calculators →</a>
+      <a class="btn btn-secondary" href="https://globalcostcalc.com/api-docs/">Free REST API &amp; Playground</a>
+      <a class="btn btn-secondary" href="https://github.com/evanspirk-art/globalcostcalc-mcp-server">MIT MCP Server</a>
+    </div>
+  </header>
+  <main>
+    <div class="grid">
+      <div class="card">
+        <h2>Import Duty &amp; Landed Cost</h2>
+        <p>US FY2027 CBP MPF (0.3464%, $34.58 min / $670.86 max, $2.77 informal), 0.125% ocean HMF, EU €3/heading + €2/line fee, UK £135, AU ABF/GST &amp; JP 60% rule.</p>
+        <a href="https://globalcostcalc.com/">Launch Import Duty Calculator →</a> · <a href="https://globalcostcalc.com/guides/2027-us-import-tariff-rates-by-country/">10-Country Table →</a>
+      </div>
+      <div class="card">
+        <h2>2027 Freelance &amp; S-Corp Tax</h2>
+        <p>IRS Rev. Proc. 2026-35 ($16,600 std. deduction, $192,300 SSA cap), progressive CA/NY brackets, Section 199A QBI S-Corp math, UK, ES, FR, DE &amp; JP.</p>
+        <a href="https://globalcostcalc.com/scorp-vs-llc/">S-Corp vs. LLC Calculator →</a> · <a href="https://globalcostcalc.com/freelance-tax/">6-Country Tax →</a>
+      </div>
+      <div class="card">
+        <h2>2027 Marketplace Fees</h2>
+        <p>Side-by-side net margin comparator with Jan 15, 2027 Amazon US FBA ($5.59 benchmark) vs. Shopify DTC, Etsy (Offsite Ads) &amp; TikTok Shop.</p>
+        <a href="https://globalcostcalc.com/marketplace-fees/">Compare 4 Channels →</a> · <a href="https://globalcostcalc.com/guides/amazon-fba-2027-fee-changes/">Jan 15 Fee Guide →</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <h2>Zero-Auth Public REST API &amp; Google Sheets Formulas</h2>
+      <p>No API key required. CORS open (<code>*</code>). Supports <code>format=json</code>, <code>format=csv</code>, and <code>format=value&amp;field=&lt;key&gt;</code>. OpenAPI 3.1: <a href="https://globalcostcalc.com/openapi.json"><code>openapi.json</code></a>.</p>
+      <pre># China -> USA total landed cost in one Google Sheets cell
+=IMPORTDATA("https://globalcostcalc.com/api/v1/calculate?tool=duty&amp;dest=US&amp;origin=CN&amp;unitCost=45&amp;qty=10&amp;shipping=120&amp;baseDuty=5&amp;extraTariff=25&amp;format=value&amp;field=totalLandedCost")
+
+# 2027 S-Corp vs. LLC net annual savings (TX, $150k profit, $65k W-2 salary)
+=IMPORTDATA("https://globalcostcalc.com/api/v1/calculate?tool=scorp&amp;taxYear=2027&amp;profit=150000&amp;w2Salary=65000&amp;state=TX&amp;format=value&amp;field=netSavings")
+
+# curl JSON call
+curl -s "https://globalcostcalc.com/api/v1/calculate?tool=marketplace&amp;preset=US_MKT&amp;price=49&amp;landedCost=13"</pre>
+    </div>
+
+    <div class="card">
+      <h2>2027 Statutory Reference Highlights</h2>
+      <table>
+        <thead><tr><th>Jurisdiction / Schedule</th><th>Verified 2027 Constant</th><th>Interactive Guide</th></tr></thead>
+        <tbody>
+          <tr><td>U.S. CBP FY2027 MPF / HMF</td><td>0.3464% ($34.58–$670.86) · $2.77 informal · 0.125% ocean HMF</td><td><a href="https://globalcostcalc.com/guides/de-minimis-800-repeal-2027/">De Minimis Repeal</a></td></tr>
+          <tr><td>EU Customs (DE/FR/ES)</td><td>€3/heading (≤ €150) + €2/line Union Handling Fee + 19%–21% VAT</td><td><a href="https://globalcostcalc.com/routes/china-to-eu/">China → EU Guide</a></td></tr>
+          <tr><td>U.S. IRS Rev. Proc. 2026-35</td><td>$16,600 Single / $33,200 MFJ · $192,300 SSA wage base</td><td><a href="https://globalcostcalc.com/guides/scorp-reasonable-salary-2027/">S-Corp Salary Table</a></td></tr>
+          <tr><td>Amazon U.S. FBA (Jan 15, 2027)</td><td>+$0.19/unit avg ($5.59 benchmark) · Feb 1 surcharge removed</td><td><a href="https://globalcostcalc.com/guides/amazon-fba-2027-fee-changes/">FBA Fee Guide</a></td></tr>
+          <tr><td>Machine-Readable Rates JSON</td><td>CORS-open static feed + RSS 2.0 changelog</td><td><a href="https://globalcostcalc.com/data/2027-rates.json">2027-rates.json</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <footer>
+    MIT License · Maintained with <a href="https://globalcostcalc.com/">GlobalCostCalc.com</a> · <a href="https://github.com/evanspirk-art/global-landed-cost-2027">GitHub Source</a> · <a href="https://globalcostcalc.com/feed.xml">RSS Feed</a>
+  </footer>
+</body>
+</html>
